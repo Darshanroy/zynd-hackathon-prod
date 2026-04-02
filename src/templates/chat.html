@@ -234,6 +234,7 @@
                     <span class="material-symbols-outlined text-xl">assured_workload</span>
                 </div>
                 <h1 class="text-lg font-extrabold tracking-tight">Jan Sahayak Chat</h1>
+                <span class="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 text-[10px] rounded-full border border-green-500/30 uppercase tracking-widest font-black">Shield Active</span>
             </div>
             <div class="flex items-center gap-4">
                 <button onclick="clearChat()" aria-label="Clear Chat History"
@@ -304,14 +305,61 @@
         </div>
     </div>
 
-    <!-- Chat Area -->
-    <main
-        class="flex-grow overflow-hidden flex flex-col max-w-5xl mx-auto w-full bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-2xl my-0 md:my-6 rounded-none md:rounded-2xl border border-white/40 dark:border-slate-700 relative z-10">
+    <!-- Main Content Grid -->
+    <div class="flex-grow flex flex-col md:flex-row max-w-[1600px] mx-auto w-full gap-0 md:gap-6 px-0 md:px-6 py-0 md:py-6 overflow-hidden relative z-10">
+        
+        <!-- Left Sidebar: Citizen Context (New) -->
+        <aside id="context-sidebar" class="hidden md:flex flex-col w-80 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-slate-800 shadow-xl overflow-hidden transition-all duration-500">
+            <div class="p-5 border-b border-white/10 bg-primary/10">
+                <h3 class="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-500">memory</span> Citizen Context
+                </h3>
+            </div>
+            
+            <div class="flex-grow overflow-y-auto p-5 space-y-6">
+                <!-- Sliding Summary Section -->
+                <section>
+                    <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Conversation Summary</h4>
+                    <div id="summary-content" class="text-sm leading-relaxed text-slate-600 dark:text-slate-400 italic bg-blue-500/5 p-3 rounded-xl border border-blue-500/10">
+                        No summary yet. The session context will appear as we talk...
+                    </div>
+                </section>
 
-        <!-- Messages Container -->
-        <div id="chat-messages" class="flex-grow overflow-y-auto p-4 md:p-8 flex flex-col gap-2">
-            <!-- Welcome Message (Will be added dynamically if no history) -->
-        </div>
+                <!-- Extracted Profile Section -->
+                <section>
+                    <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Extracted Profile</h4>
+                    <div id="profile-content" class="space-y-2">
+                        <div class="text-xs text-slate-500">Start the conversation to discover details.</div>
+                    </div>
+                </section>
+
+                <!-- MAS Status Section -->
+                <section class="pt-4 border-t border-white/5">
+                    <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">MAS Engine Status</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[10px] font-bold text-slate-500 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> MEM0-active
+                        </span>
+                        <span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[10px] font-bold text-slate-500 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> OTEL-log
+                        </span>
+                    </div>
+                </section>
+            </div>
+            
+            <div class="p-4 bg-slate-900/5 dark:bg-white/5 text-[10px] text-slate-500 text-center italic">
+                Context is updated in real-time by the Orchestrator.
+            </div>
+        </aside>
+
+        <!-- Chat Area (Center/Main) -->
+        <main
+            class="flex-grow overflow-hidden flex flex-col bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-2xl rounded-none md:rounded-2xl border border-white/40 dark:border-slate-700 relative">
+
+            <!-- Messages Container -->
+            <div id="chat-messages" class="flex-grow overflow-y-auto p-4 md:p-8 flex flex-col gap-2">
+                <!-- Welcome Message (Will be added dynamically if no history) -->
+            </div>
 
         <!-- Input Area -->
         <div
@@ -329,9 +377,10 @@
                 </button>
             </div>
             <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-3 font-medium tracking-wide">Jan
-                Sahayak can make mistakes. Always verify important information with official sources.</p>
+                Sahayak shield protected. Advanced memory and guardrails AI integrated.</p>
         </div>
     </main>
+    </div>
 
     <script>
         let threadId = null;
@@ -399,13 +448,14 @@
                     chatContainer.appendChild(notice);
                 } else {
                     // Show Default Welcome
-                    const welcomeDiv = document.createElement('div');
-                    welcomeDiv.className = 'chat-bubble bot-bubble shadow-sm';
-                    welcomeDiv.innerHTML = `<p><strong>Namaste ${userName}!</strong> I am your Jan Sahayak.</p>
-                        <p>I can help you understand policies, check eligibility for schemes, or guide you through application processes.</p>
-                        <p>How can I assist you today?</p>`;
                     chatContainer.appendChild(welcomeDiv);
                 }
+                
+                // Update Sidebar if data exists
+                if (data.summary || data.user_profile) {
+                    updateStateUI(data.summary, data.user_profile);
+                }
+                
                 scrollToBottom();
             } catch (err) {
                 console.error("Failed to load history:", err);
@@ -463,6 +513,38 @@
             chatContainer.appendChild(div);
             scrollToBottom();
             return div;
+        }
+
+        function updateStateUI(summary, profile) {
+            // Update Summary
+            const summaryDiv = document.getElementById('summary-content');
+            if (summary && summary.trim()) {
+                summaryDiv.textContent = summary;
+                summaryDiv.classList.add('not-italic', 'text-slate-800', 'dark:text-slate-300');
+            }
+
+            // Update Profile Facts
+            const profileDiv = document.getElementById('profile-content');
+            if (profile && Object.keys(profile).length > 0) {
+                profileDiv.innerHTML = '';
+                const labels = {
+                    'age': 'Age',
+                    'annual_income': 'Income',
+                    'location': 'Location',
+                    'employment_status': 'Occupation',
+                    'family_size': 'Family',
+                    'social_category': 'Category'
+                };
+
+                Object.entries(profile).forEach(([key, val]) => {
+                    if (val && labels[key]) {
+                        const item = document.createElement('div');
+                        item.className = 'flex justify-between items-center bg-white/50 dark:bg-slate-800/50 p-2 rounded-lg border border-slate-200/50 dark:border-slate-700/50 text-xs';
+                        item.innerHTML = `<span class="font-bold text-slate-400">${labels[key]}</span> <span class="font-black text-blue-500">${val}</span>`;
+                        profileDiv.appendChild(item);
+                    }
+                });
+            }
         }
 
         async function sendMessage() {
@@ -539,11 +621,10 @@
                                     // logsDiv.style.display = 'none'; 
                                 } else if (data.type === 'redirect') {
                                     // Fallback for logic if redirect event type is used
-                                    if (data.response) {
-                                        fullResponse = data.response;
-                                        contentDiv.innerHTML = marked.parse(fullResponse);
-                                    }
                                     botDiv.classList.remove('streaming');
+                                } else if (data.type === 'state_update') {
+                                    // Handle intermediate state updates if sent
+                                    updateStateUI(data.summary, data.user_profile);
                                 }
                             } catch (e) {
                                 console.error("Parse error", e);

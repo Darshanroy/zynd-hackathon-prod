@@ -191,7 +191,11 @@ def get_chat_history():
                 "content": msg.content
             })
             
-        return jsonify({"messages": formatted_messages})
+        return jsonify({
+            "messages": formatted_messages,
+            "summary": state.values.get("summary", ""),
+            "user_profile": state.values.get("user_profile", {})
+        })
     except Exception as e:
         print(f"Error fetching history: {e}")
         return jsonify({"error": str(e)}), 500
@@ -338,9 +342,20 @@ def submit_query():
                         content = msg.content if hasattr(msg, "content") else str(msg)
                         final_response = content
             
-            # Final Event with result
+            # Final Event with result and FULL STATE
+            state = graph_app.get_state(thread_config)
+            summary = state.values.get("summary", "")
+            user_profile = state.values.get("user_profile", {})
+            
             reference_id = f"ZY-{uuid.uuid4().hex[:8].upper()}"
-            yield f"data: {json.dumps({'type': 'result', 'url': url_for('results'), 'response': final_response, 'reference_id': reference_id})}\n\n"
+            yield f"data: {json.dumps({
+                'type': 'result', 
+                'url': url_for('results'), 
+                'response': final_response, 
+                'reference_id': reference_id,
+                'summary': summary,
+                'user_profile': user_profile
+            })}\n\n"
 
         except Exception as e:
             import traceback
