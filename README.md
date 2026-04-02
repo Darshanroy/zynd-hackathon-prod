@@ -1,138 +1,83 @@
----
-title: JanSahayak
-emoji: 🏢
-colorFrom: red
-colorTo: indigo
-sdk: docker
-pinned: false
-short_description: 'A production-grade multi-agent system for navigating Indian '
----
+# JanSahayak: Pro-Citizen Multi-Agent System
 
-# Civic Assistance Agent System (Zynd)
-
-A production-grade multi-agent system designed to navigate Indian government policies, schemes, and benefits using LangGraph and LangChain.
+JanSahayak is a production-grade multi-agent system (MAS) designed to help Indian citizens navigate government policies, schemes, and benefits. It uses **LangGraph** for sophisticated orchestration and **Guardrails AI** for industry-standard safety.
 
 **🌟 Live Demo:** [https://huggingface.co/spaces/Darshankumarr03/JanSahayak](https://huggingface.co/spaces/Darshankumarr03/JanSahayak)
 
-## 🎯 Features
+## 🎯 Key Features
 
-- **Four Specialized AI Agents**:
-  - **Policy Navigator**: Interprets complex policies and extracts eligibility rules.
-  - **Eligibility Verifier**: Verifies citizen eligibility and provides clear verdicts.
-  - **Benefits Matcher**: Discovers and ranks applicable benefits based on priority.
-  - **Advocacy Guide**: Offers step-by-step application guidance and document checklists.
-- **Agentic RAG**: Intelligent, context-aware document retrieval with caching.
-- **Structured Outputs**: Pydantic models ensure consistency and predictability.
-- **Session Persistence**: Maintains conversation history for seamless interactions.
-- **Streamlit Interface**: Real-time visualization of agent thought processes.
+- **🛡️ 4-Layer Guardrails**: Powered by **Guardrails AI** to ensure relevance, parameter integrity, grounding (anti-hallucination), and language consistency.
+- **🔍 Agentic RAG**: Multi-step retrieval and analysis using specialized agents for Policy, Eligibility, and Benefits.
+- **📡 Real-time Observability**: Integrated with **Arize Phoenix** for local OpenTelemetry tracing of all agent coordination and tool calls.
+- **🇮🇳 Multi-lingual Support**: Built-in support for multiple Indian languages with automated output refinement.
+- **🔒 Secure Identity**: Uses **Zynd x402** protocols for authorized access to policy and government data.
 
-## 🏗️ Architecture
+## 🏗️ System Architecture
 
 ```mermaid
 graph TD
-    User[User Query] --> Orchestrator
+    User([User Query]) --> Guard[Input Relevance Guard]
+    Guard --> Orchestrator{Orchestrator}
+    
     Orchestrator --> Policy[Policy Navigator]
     Orchestrator --> Eligibility[Eligibility Agent]
     Orchestrator --> Benefits[Benefits Agent]
     Orchestrator --> Advocacy[Advocacy Agent]
     
-    Policy --> RAG[RAG Agent]
-    Eligibility --> RAG
-    Benefits --> RAG
-    Advocacy --> RAG
+    subgraph Specialists
+        Policy
+        Eligibility
+        Benefits
+        Advocacy
+    end
+    
+    Specialists --> RAG[Agentic RAG]
+    Specialists --> GroundGuard[Grounding Guard]
+    
+    GroundGuard --> Refiner[Final Refiner]
+    Refiner --> Output([User Response])
 ```
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- Python 3.10+
+### 1. Prerequisites
+- **Python 3.10+**
+- **Ollama** (running `smollm2:1.7b` or `gemini-pro`)
+- **Arize Phoenix** (installed via dependencies)
 
-### Installation
-
+### 2. Installation
 ```bash
-# Clone the repository
 git clone https://github.com/Darshanroy/zynd-hackathon-prod.git
 cd zynd-hackathon-prod
-
-# Create and activate virtual environment
-python -m venv venv
-# On Windows
-venv\Scripts\activate
-# On macOS/Linux
-source venv/bin/activate
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-### Configuration
-
-Create a `.env` file in the root directory:
+### 3. Run the Application
 ```bash
-# Required API Keys
-GOOGLE_API_KEY=your_google_api_key
-GROQ_API_KEY=your_groq_api_key
+# Flask Web Interface
+python src/app.py
 
-# Optional - LangSmith Tracing
-LANGCHAIN_API_KEY=your_langsmith_key
-LANGCHAIN_TRACING_V2=true
-LANGCHAIN_PROJECT=civic-assistance-agent
+# Telegram Bot
+python src/telegram_bot.py
+
+# Access Traces (Arize Phoenix)
+# Navigate to http://localhost:6006
 ```
 
-### Running the Application
+## 📁 Technical Documentation
 
-**Start the Flask Web Application (Main Server):**
-```bash
-python app.py
-```
-
-*(Optional)* **Start the Streamlit Web Interface:**
-```bash
-streamlit run src/streamlit_app.py
-```
-
-*(Optional)* **Run in Console Mode:**
-```bash
-python src/main.py
-```
-
-## 📁 Repository Structure
-
-```text
-zynd-hackathon-prod/
-├── src/                    # Application source code
-│   ├── app.py              # Main Flask web application backend
-│   ├── agents.py           # Core agent definitions
-│   ├── graph.py            # Main orchestrator logic (LangGraph)
-│   ├── rag.py              # Retrieval Augmented Generation logic
-│   ├── streamlit_app.py    # Alternative Streamlit web interface
-│   ├── schemas.py          # Data models (Pydantic)
-│   ├── templates/          # HTML templates for the Flask app
-│   └── ...                 # Other specific agent components
-├── tests/                  # Test scripts and query cases
-│   ├── indian_test_queries.md
-│   └── verify_*.py         # Verification and test scripts
-├── docs/                   # Additional documentation
-├── agent_desc_md/          # Agent specifications and prompts
-├── chroma_db/              # Local Vector Database (Git LFS)
-├── .env                    # Environment variables (Create this)
-├── requirements.txt        # Python dependencies
-├── Dockerfile              # Docker configuration for deployment
-└── README.md               # This documentation
-```
+For deep dives into the system design, check the `docs/` directory:
+- [ARCHITECTURE.md](./docs/ARCHITECTURE.md): MAS workflow and agent hand-offs.
+- [GUARDRAILS.md](./docs/GUARDRAILS.md): Details on the 4-layer safety architecture.
+- [DEVELOPMENT.md](./docs/DEVELOPMENT.md): Local setup and observability guide.
 
 ## 🔧 Technology Stack
 
-- **Framework**: LangGraph, LangChain
-- **Vector Database**: FAISS (Local) / ChromaDB
-- **User Interface**: Streamlit
-- **Embeddings**: HuggingFace (`all-mpnet-base-v2`)
-- **Tracing & Evaluation**: LangSmith
+- **Orchestration**: LangGraph, LangChain
+- **Safety**: Guardrails AI
+- **Observability**: Arize Phoenix, OpenTelemetry
+- **LLM**: Local (smollm2 via Ollama) or Cloud (Gemini)
+- **Vector DB**: ChromaDB / FAISS
 
-## 🤝 Contributing
-
-This project was originally built for the Zynd Hackathon and is open for community contributions. Feel free to open issues or submit pull requests.
-
-## 📄 License
-
-This project is licensed under the MIT License.
+---
+*Built with ❤️ for Indian Citizens.*

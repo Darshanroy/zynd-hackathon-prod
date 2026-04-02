@@ -1,5 +1,5 @@
 from typing import TypedDict, List, Optional, Any, Dict
-from src.schemas import PolicyAnalysisOutput
+from src.core.schemas import PolicyAnalysisOutput
 
 class InterpretationState(TypedDict):
     """

@@ -1,17 +1,17 @@
 from typing import TypedDict, List, Optional, Any, Dict
-from src.schemas import BenefitsAnalysisOutput, CitizenProfile
+from src.core.schemas import EligibilityAnalysisOutput, CitizenProfile
 
-class BenefitsState(TypedDict):
+class EligibilityState(TypedDict):
     """
-    State for the Benefits Agent Subgraph.
+    State for the Eligibility Agent Subgraph.
     """
     input_text: str
     
-    # Citizen profile (from eligibility agent or extracted)
+    # Extracted citizen profile
     citizen_profile: Optional[CitizenProfile]
     
-    # Benefits analysis
-    analysis_output: Optional[BenefitsAnalysisOutput]
+    # Eligibility analysis
+    analysis_output: Optional[EligibilityAnalysisOutput]
     
     # Final outputs
     final_markdown_response: Optional[str]

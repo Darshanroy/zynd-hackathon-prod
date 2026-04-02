@@ -2,8 +2,8 @@
 Question configuration for each option in the user interface
 """
 from typing import Dict, List, Any
-from src.validators import INDIAN_STATES, EMPLOYMENT_STATUSES, EDUCATION_LEVELS, SOCIAL_CATEGORIES
-from src.languages import TRANSLATIONS
+from src.utils.validators import INDIAN_STATES, EMPLOYMENT_STATUSES, EDUCATION_LEVELS, SOCIAL_CATEGORIES
+from src.utils.languages import TRANSLATIONS
 
 def get_option_config(option_key: str, lang: str = "en") -> Dict[str, Any]:
     """Get configuration for a specific option in the selected language."""

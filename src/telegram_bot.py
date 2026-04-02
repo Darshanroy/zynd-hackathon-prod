@@ -21,9 +21,18 @@ from dotenv import load_dotenv
 # Add project root to path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.graph import app as agent_graph
-from src.question_config import get_option_config, get_all_options
-from src.validators import (
+from src.graph import app as agent_graph, AgentState
+from src.utils.logger import setup_logger
+from src.core.observability import init_observability
+import os
+import json
+import asyncio
+
+# Initialize Phoenix Observability
+init_observability()
+
+logger = setup_logger("TelegramBot")
+from src.utils.validators import (
     validate_age, validate_income, validate_location,
     validate_family_size, validate_scheme_name, validate_policy_name,
     INDIAN_STATES, EMPLOYMENT_STATUSES, EDUCATION_LEVELS, SOCIAL_CATEGORIES

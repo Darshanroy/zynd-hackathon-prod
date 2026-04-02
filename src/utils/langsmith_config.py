@@ -3,7 +3,7 @@ LangSmith integration for tracing and evaluation.
 """
 import os
 from typing import Optional
-from src.logger import setup_logger
+from src.utils.logger import setup_logger
 
 logger = setup_logger("LangSmith")
 

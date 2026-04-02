@@ -12,12 +12,12 @@ Key Principles:
 from typing import Dict, Any, List, Optional
 from langgraph.graph import StateGraph, END
 from langchain_core.messages import HumanMessage, AIMessage
-from src.conversation_state import ConversationState, get_initial_conversation_state, CONVERSATION_PHASES
-from src.config import get_zynd_agent
-from src.logger import setup_logger
-from src.rag_agent import rag_agent_retrieve
-from src.question_config import get_all_option_questions
-from src.languages import TRANSLATIONS
+from src.state.conversation_state import ConversationState, get_initial_conversation_state, CONVERSATION_PHASES
+from src.utils.config import get_zynd_agent
+from src.utils.logger import setup_logger
+from src.agents.rag_agent import rag_agent_retrieve
+from src.core.question_config import get_all_option_questions
+from src.utils.languages import TRANSLATIONS
 
 logger = setup_logger("ConversationAgent")
 
@@ -58,7 +58,7 @@ def recommendation_node(state: ConversationState) -> Dict[str, Any]:
     
     # 1. Contextualize Query (Rewrite for RAG)
     query = input_text
-    from src.agents import llm
+    from src.agents.base import llm
     
     if chat_history:
         REWRITE_PROMPT = """
@@ -117,7 +117,7 @@ The user has selected language: '{language}'.
 5. Format with Markdown (bold, lists).
 """
     try:
-        from src.agents import llm
+        from src.agents.base import llm
         
         # Format history string
         history_str = "\n".join(chat_history[-10:]) if chat_history else "No history."

@@ -5,8 +5,8 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.graph import app
-from src.logger import setup_logger
-from src.langsmith_config import setup_langsmith
+from src.utils.logger import setup_logger
+from src.utils.langsmith_config import setup_langsmith
 from langchain_core.messages import HumanMessage
 
 import json

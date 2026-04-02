@@ -1,11 +1,12 @@
 from typing import TypedDict, List, Optional, Any
 from langgraph.graph import StateGraph, END
 from langchain_core.messages import HumanMessage, SystemMessage
-from src.eligibility_state import EligibilityState
-from src.schemas import EligibilityAnalysisOutput, CitizenProfile
-from src.agents import llm
-from src.logger import setup_logger
-from src.cache_helper import CacheHelper
+from src.state.eligibility_state import EligibilityState
+from src.core.schemas import EligibilityAnalysisOutput, CitizenProfile
+from src.core.eligibility_engine import EligibilityEngine
+from src.agents.base import llm
+from src.utils.logger import setup_logger
+from src.utils.cache_helper import CacheHelper
 
 logger = setup_logger("EligibilityAgent")
 
@@ -138,6 +139,46 @@ def eligibility_evaluation_node(state: EligibilityState):
     else:
         profile_str = str(profile.model_dump())
         location = profile.location or "Unknown"
+    
+    # ── ENGINE-FIRST: Try deterministic rules before LLM ──
+    if profile:
+        engine_results = EligibilityEngine.evaluate_all(profile, target_scheme=query)
+        if engine_results:
+            logger.info(f"EligibilityEngine matched {len(engine_results)} scheme(s) — using deterministic rules.")
+            # Build a synthetic EligibilityAnalysisOutput from engine results
+            first_key = list(engine_results.keys())[0]
+            tier = engine_results[first_key]
+            
+            from src.core.schemas import (
+                EligibilityResult, MatchedBenefit, AppealGuidance
+            )
+            
+            engine_analysis = EligibilityAnalysisOutput(
+                citizen_profile_summary=profile,
+                eligibility_result=EligibilityResult(
+                    status=tier.status,
+                    reasoning=[tier.explanation],
+                    failed_conditions=tier.missing_for_eligible,
+                    exceptions_applied=[]
+                ),
+                matched_benefits=[
+                    MatchedBenefit(
+                        scheme_name=first_key.upper(),
+                        benefit_type="government_scheme",
+                        benefit_value=tier.headline,
+                        confidence_score=tier.confidence
+                    )
+                ],
+                required_documents=tier.missing_for_eligible,
+                next_steps=["Verify documents", "Visit nearest Common Service Centre (CSC)"],
+                appeal_guidance=AppealGuidance(is_applicable=False),
+                risk_level="low" if tier.status == "eligible" else "medium",
+                overall_confidence_score=tier.confidence
+            )
+            return {"analysis_output": engine_analysis}
+    
+    # ── FALLBACK: LLM-based evaluation for unsupported schemes ──
+    logger.info("Scheme not in engine — falling back to LLM-based evaluation.")
     
     # Check cache
     cache_key = CacheHelper.hash_query(query, profile_str)

@@ -5,7 +5,7 @@ load_dotenv()
 
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
-from src.logger import setup_logger
+from src.utils.logger import setup_logger
 
 logger = setup_logger("Config")
 

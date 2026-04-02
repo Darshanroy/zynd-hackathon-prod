@@ -1,11 +1,11 @@
 from typing import TypedDict, List, Optional, Any
 from langgraph.graph import StateGraph, END
 from langchain_core.messages import HumanMessage, SystemMessage
-from src.advocacy_state import AdvocacyState
-from src.schemas import AdvocacyAnalysisOutput
-from src.agents import llm
-from src.logger import setup_logger
-from src.cache_helper import CacheHelper
+from src.state.advocacy_state import AdvocacyState
+from src.core.schemas import AdvocacyAnalysisOutput
+from src.agents.base import llm
+from src.utils.logger import setup_logger
+from src.utils.cache_helper import CacheHelper
 
 logger = setup_logger("AdvocacyAgent")
 

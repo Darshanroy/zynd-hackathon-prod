@@ -1,6 +1,6 @@
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
-from src.tools import retrieve_policy, check_eligibility_rules, find_benefits_database
+from src.tools.tools import retrieve_policy, check_eligibility_rules, find_benefits_database
 import os
 from dotenv import load_dotenv
 
@@ -18,19 +18,23 @@ load_dotenv()
 # )
 
 # Using Groq (ULTRA FAST - 20x faster than Ollama)
-from langchain_groq import ChatGroq
-llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+# from langchain_groq import ChatGroq
+# llm = ChatGroq(
+#     model="llama-3.3-70b-versatile",
+#     temperature=0,
+#     groq_api_key=os.getenv("GROQ_API_KEY")
+# )
+
+# Using local Ollama with smollm2:1.7b
+from langchain_ollama import ChatOllama
+llm = ChatOllama(
+    model="smollm2:1.7b",
     temperature=0,
-    groq_api_key=os.getenv("GROQ_API_KEY")
+    num_ctx=8192
 )
 
-# Ollama (TOO SLOW - causes 5+ minute delays)
-# from langchain_ollama import ChatOllama
-# llm = ChatOllama(model="qwen3:1.7b", temperature=0, stream=True)
 
-
-from src.prompts import (
+from src.core.prompts import (
     ORCHESTRATOR_SYSTEM_PROMPT,
     POLICY_SYSTEM_PROMPT,
     ELIGIBILITY_SYSTEM_PROMPT,
@@ -66,7 +70,7 @@ benefit_agent = create_agent(benefit_system_prompt, [find_benefits_database])
 advocacy_agent = create_agent(advocacy_system_prompt)
 
 # Orchestrator is slightly different, it yields a decision
-from src.schemas import RouteDecision
+from src.core.schemas import RouteDecision
 
 # Orchestrator is slightly different, it yields a decision
 # RouteDecision imported from schemas

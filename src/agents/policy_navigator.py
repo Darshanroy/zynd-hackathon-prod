@@ -1,12 +1,12 @@
 from typing import TypedDict, List, Optional, Any
 from langgraph.graph import StateGraph, END
 from langchain_core.messages import HumanMessage, SystemMessage
-from src.interpretation_state import InterpretationState
-from src.schemas import PolicyAnalysisOutput
-from src.agents import llm
-from src.rag import get_retriever
-from src.logger import setup_logger
-from src.cache_helper import CacheHelper
+from src.state.interpretation_state import InterpretationState
+from src.core.schemas import PolicyAnalysisOutput
+from src.agents.base import llm
+from src.tools.rag import get_retriever
+from src.utils.logger import setup_logger
+from src.utils.cache_helper import CacheHelper
 
 logger = setup_logger("PolicyNavigator")
 
@@ -92,7 +92,7 @@ def rag_node(state: InterpretationState):
     query = state["input_text"]
     try:
         # Use agentic RAG instead of direct retriever
-        from src.rag_agent import rag_agent_retrieve
+        from src.agents.rag_agent import rag_agent_retrieve
         
         result = rag_agent_retrieve(query)
         

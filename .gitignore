@@ -66,5 +66,11 @@ htmlcov/
 
 # mypy
 .mypy_cache/
-advocacy.json
+# Local Databases
+*.db
+*.db-shm
+*.db-wal
+jan_sahayak.db
+chroma_db/
+faiss_index/
 logs/

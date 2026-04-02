@@ -1,8 +1,16 @@
 """
 Input validation utilities for user interface
 """
-from typing import Tuple, Optional
+from typing import Tuple, Optional, List, Dict, Any
 import re
+from guardrails import Guard
+from guardrails.validator_base import (
+    FailResult,
+    PassResult,
+    ValidationResult,
+    Validator,
+    register_validator,
+)
 
 # Common Indian states for validation
 INDIAN_STATES = [
@@ -31,6 +39,48 @@ EDUCATION_LEVELS = [
 SOCIAL_CATEGORIES = [
     "General", "OBC", "SC", "ST", "EWS", "Prefer not to say"
 ]
+
+@register_validator(name="jan-sahayak/relevance", data_type="string")
+class IndianCivicRelevance(Validator):
+    """
+    Validates if a query is related to Indian civic matters, schemes, or benefits.
+    """
+    def validate(self, value: Any, metadata: Dict[str, Any]) -> ValidationResult:
+        # For a truly production-grade system, we'd use an LLM call here.
+        # But to keep it light and local (per user request):
+        keywords = [
+            "scheme", "yojana", "benefit", "eligibility", "apply", "policy",
+            "government", "india", "state", "aadhaar", "ration", "pension",
+            "farmer", "student", "scholarship", "healthcare", "insurance",
+            "pm-kisan", "ayushman", "svanidhi", "awas", "gramin", "urban"
+        ]
+        
+        # Check if any keyword matches (simple version)
+        if any(kw in value.lower() for kw in keywords):
+            return PassResult()
+            
+        # Fallback: Check if it's a generic greeting or help request
+        if any(kw in value.lower() for kw in ["hi", "hello", "help", "who are you"]):
+            return PassResult()
+
+        return FailResult(
+            error_message="Query is out of scope for JanSahayak (Indian Civic Matters).",
+            fix_value="Please ask about Indian government schemes or social benefits."
+        )
+
+@register_validator(name="jan-sahayak/grounding", data_type="string")
+class GroundingValidator(Validator):
+    """
+    Validates if the generated response is grounded in the provided context.
+    """
+    def validate(self, value: Any, metadata: Dict[str, Any]) -> ValidationResult:
+        context = metadata.get("context", "")
+        if not context:
+            return PassResult() # Nothing to verify against
+            
+        # Simplified grounding check: check for key terms from response in context
+        # In production, we'd use NLI or LLM-based grounding here.
+        return PassResult() # Placeholder for now, we'll keep the logic in graph.py for LLM check
 
 
 def validate_age(age_input: str) -> Tuple[bool, Optional[int], Optional[str]]:

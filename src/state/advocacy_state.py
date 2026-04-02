@@ -1,5 +1,5 @@
 from typing import TypedDict, List, Optional, Any, Dict
-from src.schemas import AdvocacyAnalysisOutput
+from src.core.schemas import AdvocacyAnalysisOutput
 
 class AdvocacyState(TypedDict):
     """

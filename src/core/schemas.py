@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Literal, Dict, Union
 
 class RouteDecision(BaseModel):
-    next_agent: Literal["CONVERSATION_DISCOVERY", "POLICY_INTERPRETER", "ELIGIBILITY_VERIFIER", "BENEFIT_MATCHER", "CITIZEN_ADVOCATE"] = Field(
+    next_agent: Literal["CONVERSATION_DISCOVERY", "POLICY_INTERPRETER", "ELIGIBILITY_VERIFIER", "BENEFIT_MATCHER", "CITIZEN_ADVOCATE", "OUT_OF_SCOPE"] = Field(
         description="The next agent to route the request to based on user intent."
     )
     reason: str = Field(description="Brief reason for the routing decision.")

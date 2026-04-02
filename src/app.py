@@ -7,8 +7,14 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 # Ensure project root is in path to allow 'src' imports
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.graph import app as graph_app
-from src.question_config import get_option_config, get_all_options
+from src.graph import app as graph_app, AgentState
+from src.utils.logger import setup_logger
+from src.core.observability import init_observability
+
+# Initialize Phoenix Obeservability
+init_observability()
+
+logger = setup_logger("FlaskUI")
 from langchain_core.messages import HumanMessage
 
 app = Flask(__name__)
