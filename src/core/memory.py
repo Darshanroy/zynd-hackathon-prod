@@ -43,6 +43,8 @@ class Mem0Service:
 
     def add_memory(self, user_id: str, text: str, metadata: dict = None):
         """Adds a fact to the user's long-term memory."""
+        if not self.memory:
+            return
         try:
             self.memory.add(text, user_id=user_id, metadata=metadata or {})
             logger.info(f"Memory added for user {user_id}")
@@ -51,6 +53,8 @@ class Mem0Service:
 
     def search_memory(self, user_id: str, query: str):
         """Searches for relevant facts in the user's history."""
+        if not self.memory:
+            return []
         try:
             results = self.memory.search(query, user_id=user_id, limit=5)
             logger.info(f"Retrieved {len(results)} long-term memories for user {user_id}")

@@ -10,6 +10,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from src.graph import app as graph_app, AgentState
 from src.utils.logger import setup_logger
 from src.core.observability import init_observability
+from src.core.question_config import get_option_config, get_all_options
 
 # Initialize Phoenix Obeservability
 init_observability()
@@ -279,12 +280,8 @@ def submit_query():
     # First, try to get intent from the incoming data
     current_intent = data.get('intent')
     
-    # Force intent for chat option to avoid Orchestrator routing to other agents
-    if selected_option == "chat":
-        current_intent = "CONVERSATION_DISCOVERY"
-    # If intent was not explicitly provided in data and it's not a chat option,
-    # then use the agent_mapping from the config.
-    elif current_intent is None:
+    # Do NOT force intent for "chat" - let the Orchestrator route it!
+    if current_intent is None and selected_option != "chat":
         current_intent = config.get('agent_mapping') if config else None
 
     # Thread ID (Use provided or generate new)
@@ -337,7 +334,8 @@ def submit_query():
                     
                     yield f"data: {json.dumps({'type': 'log', 'message': log_message})}\n\n"
 
-                    if "messages" in value and value["messages"]:
+                    # Check if value is not None and has messages
+                    if value and isinstance(value, dict) and "messages" in value and value["messages"]:
                         msg = value["messages"][-1]
                         content = msg.content if hasattr(msg, "content") else str(msg)
                         final_response = content

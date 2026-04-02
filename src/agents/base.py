@@ -18,20 +18,20 @@ load_dotenv()
 # )
 
 # Using Groq (ULTRA FAST - 20x faster than Ollama)
-# from langchain_groq import ChatGroq
-# llm = ChatGroq(
-#     model="llama-3.3-70b-versatile",
-#     temperature=0,
-#     groq_api_key=os.getenv("GROQ_API_KEY")
-# )
+from langchain_groq import ChatGroq
+llm = ChatGroq(
+    model="llama-3.3-70b-versatile",
+    temperature=0,
+    groq_api_key=os.getenv("GROQ_API_KEY")
+)
 
 # Using local Ollama with smollm2:1.7b
-from langchain_ollama import ChatOllama
-llm = ChatOllama(
-    model="smollm2:1.7b",
-    temperature=0,
-    num_ctx=8192
-)
+# from langchain_ollama import ChatOllama
+# llm = ChatOllama(
+#     model="smollm2:1.7b",
+#     temperature=0,
+#     num_ctx=8192
+# )
 
 
 from src.core.prompts import (

@@ -84,7 +84,7 @@ Standalone Question:
     logger.info(f"Final RAG query: {query}")
     
     # 2. RAG Retrieval using rewritten query
-    from src.rag_agent import rag_agent_retrieve
+    # Already imported rag_agent_retrieve at top level
     try:
         context = rag_agent_retrieve(query)
     except Exception as e:

@@ -59,13 +59,18 @@ class IndianCivicRelevance(Validator):
         if any(kw in value.lower() for kw in keywords):
             return PassResult()
             
-        # Fallback: Check if it's a generic greeting or help request
-        if any(kw in value.lower() for kw in ["hi", "hello", "help", "who are you"]):
-            return PassResult()
+        # Fallback: Check for generic greetings (without the suspicious 'help' keyword)
+        greetings = ["hi", "hello", "hey", "namaste", "good morning", "good evening"]
+        if any(value.lower().strip() == g == value.lower().strip()[:len(g)] for g in greetings):
+             return PassResult()
+        
+        # If it's a very short greeting like "hi", allow it.
+        if len(value.strip()) < 5:
+             return PassResult()
 
         return FailResult(
             error_message="Query is out of scope for JanSahayak (Indian Civic Matters).",
-            fix_value="Please ask about Indian government schemes or social benefits."
+            fix_value="Please ask about Indian government schemes, benefits, or civic policies."
         )
 
 @register_validator(name="jan-sahayak/grounding", data_type="string")
